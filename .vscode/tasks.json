@@ -1,0 +1,9 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {"label":"无穹：启动开发平台","type":"npm","script":"dev","isBackground":true,"problemMatcher":[],"presentation":{"reveal":"always","panel":"dedicated"}},
+    {"label":"无穹：检查类型","type":"npm","script":"typecheck","problemMatcher":["$tsc"],"group":"build"},
+    {"label":"无穹：核心测试","type":"npm","script":"test","problemMatcher":[]},
+    {"label":"无穹：浏览器验收","type":"npm","script":"test:e2e","problemMatcher":[]}
+  ]
+}
