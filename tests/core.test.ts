@@ -4,11 +4,41 @@ import { PGlite } from '@electric-sql/pglite';
 import { calculateScores,publicScore,csvCell } from '../lib/scores';
 import { executeAgent } from '../lib/agents';
 import { assertEnvironment } from '../lib/config';
-import { validateAgentVerseUrl } from '../lib/external-links';
+import { validateAgentVerseUrl, probeAgentVerseUrl } from '../lib/external-links';
 
 test('AgentVerse 链接拒绝跨域、后台、非HTTPS及凭据，接受作品链接',()=>{
   assert.equal(validateAgentVerseUrl('https://www.xiaoda.tsinghua.edu.cn/share/test-agent'),'https://www.xiaoda.tsinghua.edu.cn/share/test-agent');
   for(const url of ['javascript:alert(1)','http://www.xiaoda.tsinghua.edu.cn/share/a','https://www.xiaoda.tsinghua.edu.cn.evil.org/share/a','https://evil.org/share/a','https://www.xiaoda.tsinghua.edu.cn/console/build/apps','https://www.xiaoda.tsinghua.edu.cn/%63onsole/build/apps','https://www.xiaoda.tsinghua.edu.cn/login','https://www.xiaoda.tsinghua.edu.cn/space/123/bot','https://user:pass@www.xiaoda.tsinghua.edu.cn/share/a','https://www.xiaoda.tsinghua.edu.cn/share/a?api_key=secret','https://www.xiaoda.tsinghua.edu.cn/','https://www.xiaoda.tsinghua.edu.cn/share/%2fconsole'])assert.throws(()=>validateAgentVerseUrl(url));
+});
+
+test('AgentVerse 链接可达性探测：区分可达、需登录、不可达与白名单拒绝',async()=>{
+  const realFetch=globalThis.fetch;
+  const mock=(fn:()=>Promise<Response>)=>{globalThis.fetch=fn as typeof fetch;};
+  try {
+    mock(async()=>new Response('ok',{status:200}));
+    let r=await probeAgentVerseUrl('https://www.xiaoda.tsinghua.edu.cn/share/test-agent');
+    assert.equal(r.status,'reachable');assert.equal(r.httpStatus,200);assert.match(r.note,/单页应用/);
+
+    mock(async()=>new Response(null,{status:302,headers:{location:'https://www.xiaoda.tsinghua.edu.cn/login?redirect=x'}}));
+    r=await probeAgentVerseUrl('https://www.xiaoda.tsinghua.edu.cn/share/test-agent');
+    assert.equal(r.status,'login-required');assert.equal(r.httpStatus,302);
+
+    mock(async()=>new Response(null,{status:302,headers:{location:'https://evil.org/x'}}));
+    r=await probeAgentVerseUrl('https://www.xiaoda.tsinghua.edu.cn/share/test-agent');
+    assert.equal(r.status,'unreachable');assert.match(r.note,/跳转到其他地址/);
+
+    mock(async()=>new Response('err',{status:503}));
+    r=await probeAgentVerseUrl('https://www.xiaoda.tsinghua.edu.cn/share/test-agent');
+    assert.equal(r.status,'unreachable');assert.equal(r.httpStatus,503);
+
+    mock(async()=>{const e=new Error('aborted');e.name='AbortError';throw e;});
+    r=await probeAgentVerseUrl('https://www.xiaoda.tsinghua.edu.cn/share/test-agent');
+    assert.equal(r.status,'unreachable');assert.match(r.note,/超时/);
+
+    mock(async()=>{throw new Error('不应发起网络请求');});
+    r=await probeAgentVerseUrl('https://www.xiaoda.tsinghua.edu.cn/console/build/apps');
+    assert.equal(r.status,'unreachable');assert.match(r.note,/仅接受/);
+  } finally { globalThis.fetch=realFetch; }
 });
 
 test('评分：精确权重、收缩均值、缺失与零样本',()=>{

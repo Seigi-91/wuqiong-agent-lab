@@ -9,6 +9,7 @@ import { isDemo } from '@/lib/config';
 import { demoUsers, type User } from '@/lib/catalog';
 import { dashboard, projects, results, settings, publicResults } from '@/lib/data';
 import { csvCell } from '@/lib/scores';
+import { probeAgentVerseUrl } from '@/lib/external-links';
 import { cookies } from 'next/headers';
 
 export const runtime = 'nodejs';
@@ -218,6 +219,13 @@ async function handle(req:NextRequest, ctx:Context) {
       if(p==='admin/review-status' && method==='POST') {
         const x=z.object({reviewId:text(80),status:z.enum(['valid','pending','excluded']),reason:text(500)}).parse(b);
         await query('UPDATE reviews SET status=$1,reason=$2 WHERE id=$3',[x.status,x.reason,x.reviewId]); await audit(u.id,'review.moderate',x.reviewId,x.reason); return ok({ok:true});
+      }
+      if(p==='admin/probe-link' && method==='POST') {
+        const x=z.object({versionId:text(80)}).parse(b);
+        const v=(await query<{external_url:string}>(`SELECT external_url FROM versions WHERE id=$1`,[x.versionId]))[0];
+        if(!v||!v.external_url) throw new AppError(400,'该版本没有 AgentVerse 外部链接');
+        const probe=await probeAgentVerseUrl(v.external_url);
+        await audit(u.id,'link.probe',x.versionId,`${probe.status}/${probe.httpStatus??'-'}`); return ok(probe);
       }
       if(p==='admin/settings' && method==='POST') {
         const x=z.object({phase:z.enum(['development','review','closed']),deadline:z.string().datetime({offset:true}),results_published:z.boolean().optional()}).parse(b);
