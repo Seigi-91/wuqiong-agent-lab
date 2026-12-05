@@ -5,7 +5,7 @@ export const tracks = [
   { id: 'collab', name: '共创', label: '从游与书院协作', icon: '⌘', color: 'green', desc: '让兴趣遇见伙伴，让一个人的想法成为一群人的行动。', task: '填写虚构的项目目标、技能和时间，核对协作建议是否合理。' },
 ] as const;
 export type User = { id: string; name: string; role: 'student' | 'admin' };
-export type Project = { runtime?:string; external_url?:string; login_requirement?:string; external_version?:string; link_checked_by?:string; link_checked_at?:string; id: string; team_id: string; track: string; published_version: string | null; paused: boolean; team_name?: string; version_id: string; title: string; summary: string; scenario: string; example: string; limitations: string; sources: string; status: string; number: number; feedback?: string; frozen?: boolean; review_version?: string; review_count?: number };
+export type Project = { runtime?:string; external_url?:string; login_requirement?:string; external_version?:string; link_checked_by?:string; link_checked_at?:string; id: string; team_id: string; track: string; published_version: string | null; paused: boolean; team_name?: string; version_id: string; title: string; summary: string; scenario: string; example: string; limitations: string; sources: string; status: string; number: number; feedback?: string; frozen?: boolean; review_version?: string; review_count?: number; workflow?: import('./workflow').WorkflowSummary | null };
 export const demoUsers: User[] = [
   { id: 'student-a', name: '林同学', role: 'student' },
   { id: 'student-b', name: '陈同学', role: 'student' },

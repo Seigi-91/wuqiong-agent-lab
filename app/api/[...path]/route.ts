@@ -10,6 +10,7 @@ import { demoUsers, type User } from '@/lib/catalog';
 import { dashboard, projects, results, settings, publicResults } from '@/lib/data';
 import { csvCell } from '@/lib/scores';
 import { probeAgentVerseUrl } from '@/lib/external-links';
+import { parseWorkflow } from '@/lib/workflow';
 import { cookies } from 'next/headers';
 
 export const runtime = 'nodejs';
@@ -109,6 +110,11 @@ async function handle(req:NextRequest, ctx:Context) {
         const full=(await query<{runtime:string;external_url:string}>('SELECT runtime,external_url FROM versions WHERE id=$1',[path[1]]))[0];
         if(full.runtime==='agentverse-link')validateAgentVerseUrl(full.external_url);
         await query("UPDATE versions SET status='submitted' WHERE id=$1",[path[1]]); await audit(u.id,'version.submit',path[1]);
+      } else if(path[2]==='workflow' && method==='POST') {
+        const b=z.object({content:z.string()}).parse(await body(req));
+        let summary; try { summary=parseWorkflow(b.content); } catch(e) { throw new AppError(400,(e as Error).message); }
+        await query('UPDATE versions SET workflow=$1 WHERE id=$2',[JSON.stringify(summary),path[1]]);
+        await audit(u.id,'version.workflow',path[1],`${summary.name}：${summary.nodes.length} 节点`); return ok({ok:true,summary});
       } else throw new AppError(405,'操作不支持');
       return ok({ok:true});
     }

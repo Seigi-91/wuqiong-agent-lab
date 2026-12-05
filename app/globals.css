@@ -363,3 +363,9 @@ dd { margin-left: 0; white-space: pre-wrap; }
 .external-confirm { display: flex; align-items: flex-start; gap: 12px; min-height: 44px; padding: 10px 0; line-height: 1.8; cursor: pointer; }
 .external-confirm input[type=checkbox] { display: inline-block; flex: 0 0 20px; width: 20px; height: 20px; padding: 0; margin: 3px 0 0; accent-color: var(--green, #355741); }
 .editor-panel a, .review-panel a, dd { overflow-wrap: anywhere; }
+.workflow-block { margin: 18px 0 8px; }
+.workflow-stats { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; font-size: 13px; color: #4d6047; margin-bottom: 12px; }
+.workflow-stat { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.workflow-stat i { display: inline-block; width: 9px; height: 9px; border-radius: 3px; }
+.workflow-canvas { overflow-x: auto; max-width: 100%; padding: 10px; border: 1px solid var(--line, #dfe3d7); border-radius: 12px; background: var(--surface, #fff); }
+.workflow-canvas svg { display: block; max-width: none; }

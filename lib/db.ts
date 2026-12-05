@@ -46,6 +46,10 @@ async function initialize() {
     ALTER TABLE trials ADD COLUMN IF NOT EXISTS test_result text NOT NULL DEFAULT '';
     INSERT INTO schema_migrations(version) VALUES(2) ON CONFLICT DO NOTHING;
   `);
+  await d.exec(`
+    ALTER TABLE versions ADD COLUMN IF NOT EXISTS workflow jsonb;
+    INSERT INTO schema_migrations(version) VALUES(3) ON CONFLICT DO NOTHING;
+  `);
   if (isDemo()) {
     const count = await d.query<{ n: number }>('SELECT count(*)::int n FROM users');
     if (!count.rows[0].n) await d.transaction(async tx => {

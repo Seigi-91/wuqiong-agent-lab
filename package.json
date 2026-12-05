@@ -8,7 +8,7 @@
     "start": "next start --hostname 127.0.0.1",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
-    "test": "tsx --env-file=.env.local --test tests/core.test.ts tests/dify.test.ts tests/config.test.ts tests/restore.test.ts",
+    "test": "tsx --env-file=.env.local --test tests/core.test.ts tests/dify.test.ts tests/config.test.ts tests/restore.test.ts tests/workflow.test.ts",
     "test:e2e": "playwright test",
     "db:init": "tsx --env-file=.env.local scripts/init.ts",
     "backup": "tsx --env-file=.env.local scripts/backup.ts",

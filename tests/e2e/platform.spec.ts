@@ -72,10 +72,13 @@ test('失败体验可以反馈；未体验不可评分；跨会话不可访问',
   expect((await request.put('/api/reviews',{headers:origin,data:{projectId:'project-4',trialId:trial.id,scores:[0,1,2,0],comment:'失败测试，需要修复运行。'}})).ok()).toBeTruthy();
   await login(request,'student-a');expect((await request.post('/api/runs',{headers:origin,data:{trialId:trial.id,query:'跨会话测试',idem:crypto.randomUUID()}})).status()).toBe(403);
 });
-test('创作—审核—发布—冻结全流程及邀请码单次使用',async({request})=>{
+test('创作—审核—发布—冻结全流程及邀请码单次使用',async({page,request})=>{
   await login(request,'student-a');
   const fields={title:'端到端测试作品 '+Date.now(),summary:'自动化验收专用合成作品',scenario:'验证作品审核流程',example:'输入虚构通知',limitations:'仅供自动化验收',sources:'合成测试资料'};
   const create=await request.post('/api/projects',{headers:origin,data:{...fields,teamId:'team-a',track:'life'}});expect(create.ok()).toBeTruthy();const p=await create.json();
+  const wf=JSON.stringify({name:'合成工作流',nodes:[{id:'start_1',data:{type:'start',name:'开始'}},{id:'llm_1',data:{type:'llm',name:'大模型-写作',v:{prompt:'这句提示词不应外泄'}}},{id:'end_1',data:{type:'end',name:'结束'}}],edges:[{source:'start_1',target:'llm_1'},{source:'llm_1',target:'end_1'}]});
+  expect((await request.post(`/api/versions/${p.versionId}/workflow`,{headers:origin,data:{content:wf}})).ok()).toBeTruthy();
+  expect((await request.post(`/api/versions/${p.versionId}/workflow`,{headers:origin,data:{content:'{bad'}})).status()).toBe(400);
   expect((await request.post(`/api/versions/${p.versionId}/submit`,{headers:origin,data:{}})).ok()).toBeTruthy();
   expect((await request.patch(`/api/versions/${p.versionId}`,{headers:origin,data:fields})).status()).toBe(409);
   const invite=await (await request.post('/api/teams/team-a/invitations',{headers:origin,data:{}})).json();
@@ -84,6 +87,13 @@ test('创作—审核—发布—冻结全流程及邀请码单次使用',async(
   expect((await request.post('/api/admin/moderate',{headers:origin,data:{versionId:p.versionId,action:'approve',reason:'自动化合成作品验收通过'}})).ok()).toBeTruthy();
   expect((await request.post('/api/admin/freeze',{headers:origin,data:{projectId:p.id}})).ok()).toBeTruthy();
   const projects=await (await request.get('/api/projects')).json();expect(projects.some((x:{id:string})=>x.id===p.id)).toBeTruthy();
+  await page.context().addCookies((await request.storageState()).cookies);
+  await page.goto('/projects/'+p.id);
+  await expect(page.getByRole('heading',{name:'智能体结构'})).toBeVisible();
+  await expect(page.locator('.workflow-canvas svg')).toBeVisible();
+  const wfText=await page.locator('.workflow-canvas').textContent();
+  expect(wfText).toContain('大模型-写作');
+  expect(wfText).not.toContain('这句提示词不应外泄');
 });
 test('20个并发任务无串话，超过日额度被拒绝',async({request})=>{
   await login(request,'student-b');
