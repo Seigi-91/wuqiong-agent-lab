@@ -15,7 +15,7 @@ test('视觉改版：三种尺寸、图片、移动导航与各页面无溢出',
   const errors:string[]=[];page.on('pageerror',error=>errors.push(error.message));
   for(const width of [1440,768,390]){
     await page.setViewportSize({width,height:width===390?844:1200});
-    for(const route of ['/','/projects','/tracks','/login','/studio','/reviews','/projects/project-1']){
+    for(const route of ['/','/projects','/tracks','/results','/login','/studio','/reviews','/projects/project-1']){
       await page.goto(route);await expect(page.locator('main')).toBeVisible();
       expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`${width} ${route}`).toBeTruthy();
     }
@@ -182,4 +182,29 @@ test('AgentVerse 完整闭环：提交、退回、审核、广场、跳转恢复
   await login(request,'reviewer');await request.post('/api/trials/'+tid+'/feedback',{headers:origin,data:{feedback:'更新反馈内容后应重新进入待复核',testQuery:'更新后的虚构通知测试问题',testResult:'更新后的结果说明需要管理员再次核查',externalConfirmed:true,completed:true}});
   await login(request,'admin');data=await (await request.get('/api/admin/data')).json();expect(data.reviews.find((r:{id:string})=>r.id===review.id).status).toBe('pending');
   expect(pageErrors).toEqual([]);
+});
+
+test('公开榜单：未发布不泄露成绩，发布后匿名可见排名', async ({ page, request }) => {
+  let res = await (await request.get('/api/results')).json() as { published: boolean; results: { id: string }[] };
+  expect(res.published).toBe(false);
+  expect(res.results).toEqual([]);
+  await page.goto('/results');
+  await expect(page.getByText('结果待发布')).toBeVisible();
+  expect(await page.locator('.table-scroll').count()).toBe(0);
+
+  await login(request, 'admin');
+  expect((await request.post('/api/admin/snapshot', { headers: origin, data: {} })).ok()).toBeTruthy();
+  expect((await request.post('/api/admin/settings', { headers: origin, data: { phase: 'closed', deadline: new Date(Date.now() + 86400000).toISOString(), results_published: true } })).ok()).toBeTruthy();
+
+  res = await (await request.get('/api/results')).json();
+  expect(res.published).toBe(true);
+  expect(res.results.length).toBeGreaterThan(0);
+  await page.context().clearCookies();
+  await page.goto('/results');
+  await expect(page.getByRole('heading', { name: '赛事榜单' })).toBeVisible();
+  await expect(page.locator('.table-scroll')).toBeVisible();
+  await expect(page.getByText('知微')).toBeVisible();
+
+  await login(request, 'admin');
+  await request.post('/api/admin/settings', { headers: origin, data: { phase: 'review', deadline: new Date(Date.now() + 86400000).toISOString(), results_published: false } });
 });

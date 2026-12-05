@@ -8,12 +8,14 @@
     "start": "next start --hostname 127.0.0.1",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
-    "test": "tsx --env-file=.env.local --test tests/core.test.ts tests/dify.test.ts",
+    "test": "tsx --env-file=.env.local --test tests/core.test.ts tests/dify.test.ts tests/config.test.ts tests/restore.test.ts",
     "test:e2e": "playwright test",
     "db:init": "tsx --env-file=.env.local scripts/init.ts",
     "backup": "tsx --env-file=.env.local scripts/backup.ts",
+    "restore": "tsx --env-file=.env.local scripts/restore.ts",
     "setup": "tsx scripts/setup.ts",
     "dify:check": "tsx --env-file=.env.local scripts/check-dify.ts",
+    "config:check": "tsx --env-file=.env.local scripts/check-config.ts",
     "test:dify:e2e": "playwright test --config playwright.dify.config.ts"
   },
   "keywords": [],
@@ -24,7 +26,7 @@
     "@electric-sql/pglite": "0.5.11",
     "jose": "6.2.13",
     "lucide-react": "1.61.0",
-    "next": "16.4.2",
+    "next": "16.5.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "zod": "4.6.7"
@@ -35,7 +37,7 @@
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
     "eslint": "9.39.5",
-    "eslint-config-next": "16.4.2",
+    "eslint-config-next": "16.5.0",
     "tsx": "4.23.15",
     "typescript": "6.0.3"
   },

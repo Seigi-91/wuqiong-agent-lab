@@ -7,7 +7,7 @@ import { currentUser, requireUser, signIn, ownTeam, AppError } from '@/lib/auth'
 import { db, query, id, audit } from '@/lib/db';
 import { isDemo } from '@/lib/config';
 import { demoUsers, type User } from '@/lib/catalog';
-import { dashboard, projects, results, settings } from '@/lib/data';
+import { dashboard, projects, results, settings, publicResults } from '@/lib/data';
 import { csvCell } from '@/lib/scores';
 import { cookies } from 'next/headers';
 
@@ -50,6 +50,7 @@ async function handle(req:NextRequest, ctx:Context) {
       await db(); await signIn(u); return ok({ok:true});
     }
     if (p === 'logout' && method === 'POST') { (await cookies()).delete('wq_session'); return ok({ok:true}); }
+    if (p === 'results' && method === 'GET') return ok(await publicResults());
     const u = await requireUser();
     if (p === 'dashboard' && method === 'GET') return ok(await dashboard(u));
     if (p === 'teams' && method === 'POST') {
@@ -219,8 +220,10 @@ async function handle(req:NextRequest, ctx:Context) {
         await query('UPDATE reviews SET status=$1,reason=$2 WHERE id=$3',[x.status,x.reason,x.reviewId]); await audit(u.id,'review.moderate',x.reviewId,x.reason); return ok({ok:true});
       }
       if(p==='admin/settings' && method==='POST') {
-        const x=z.object({phase:z.enum(['development','review','closed']),deadline:z.string().datetime({offset:true})}).parse(b);
-        await query('UPDATE settings SET phase=$1,deadline=$2 WHERE id=1',[x.phase,x.deadline]); await audit(u.id,'settings.update','1'); return ok({ok:true});
+        const x=z.object({phase:z.enum(['development','review','closed']),deadline:z.string().datetime({offset:true}),results_published:z.boolean().optional()}).parse(b);
+        await query('UPDATE settings SET phase=$1,deadline=$2 WHERE id=1',[x.phase,x.deadline]);
+        if(x.results_published!==undefined) await query('UPDATE settings SET results_published=$1 WHERE id=1',[x.results_published]);
+        await audit(u.id,'settings.update','1'); return ok({ok:true});
       }
       if(p==='admin/assign' && method==='POST') {
         await query(`INSERT INTO assignments(user_id,project_id) SELECT u.id,t.project_id FROM users u CROSS JOIN targets t JOIN projects p ON p.id=t.project_id WHERE u.role='student' AND NOT (t.excluded ? u.id) AND NOT EXISTS(SELECT 1 FROM members m WHERE m.team_id=p.team_id AND m.user_id=u.id) ON CONFLICT DO NOTHING`);

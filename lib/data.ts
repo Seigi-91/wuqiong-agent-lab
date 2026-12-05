@@ -15,3 +15,25 @@ export async function results() {
   const rs = await query<ScoreRow>(`SELECT r.project_id,p.track,v.title,r.scores FROM reviews r JOIN projects p ON p.id=r.project_id JOIN targets t ON t.project_id=p.id AND t.version_id=r.version_id JOIN versions v ON v.id=t.version_id WHERE r.status='valid'`);
   return calculateScores(ps,rs);
 }
+
+export type PublicResult = { id: string; track: string; title: string; total: number | null; adjusted: number | null; n: number };
+// 公开榜单：仅在 results_published 且 phase=closed 时，从最新不可变快照读取，避免评审期数据变动与泄露。
+export async function publicResults(): Promise<{ published: boolean; results: PublicResult[] }> {
+  const s = await settings();
+  if (!s.results_published || s.phase !== 'closed') return { published: false, results: [] };
+  const snap = (await query<{ data: { results?: Array<Record<string, unknown>> } | string }>('SELECT data FROM snapshots ORDER BY created_at DESC LIMIT 1'))[0];
+  if (!snap) return { published: true, results: [] };
+  let parsed: { results?: Array<Record<string, unknown>> };
+  try { parsed = typeof snap.data === 'string' ? JSON.parse(snap.data) : snap.data; } catch { return { published: true, results: [] }; }
+  const results: PublicResult[] = (parsed.results || [])
+    .filter((r): r is Record<string, unknown> & { id: string; title: string; track: string } =>
+      typeof r.id === 'string' && typeof r.title === 'string' && typeof r.track === 'string')
+    .map(r => ({
+      id: r.id, track: r.track, title: r.title,
+      total: typeof r.total === 'number' ? r.total : null,
+      adjusted: typeof r.adjusted === 'number' ? r.adjusted : null,
+      n: typeof r.n === 'number' ? r.n : 0,
+    }));
+  results.sort((a, b) => (b.total ?? -1) - (a.total ?? -1));
+  return { published: true, results };
+}
