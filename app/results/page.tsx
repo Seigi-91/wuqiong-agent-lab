@@ -10,9 +10,22 @@ export default async function Results() {
       <h1 className="page-title">赛事榜单</h1>
       <p className="page-desc">评审结束并由管理员发布后，按不可变快照公布最终排名；评审期不展示成绩。</p>
       {!published ? (
-        <p style={{ fontSize: 15, color: 'var(--muted)' }}>结果待发布：评审仍在进行，最终榜单将在比赛结束后公开。</p>
+        <div className="empty">
+          <span className="empty-symbol" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M8 21h8M12 17v4" />
+              <path d="M7 4h10v5a5 5 0 0 1-10 0V4Z" />
+              <path d="M17 5h3v3a3 3 0 0 1-3 3M7 5H4v3a3 3 0 0 0 3 3" />
+            </svg>
+          </span>
+          <h3>结果待发布</h3>
+          <p>评审仍在进行，最终榜单将在比赛结束后按不可变快照统一公布。</p>
+        </div>
       ) : results.length === 0 ? (
-        <p style={{ fontSize: 15, color: 'var(--muted)' }}>结果已发布，但暂无可展示的成绩快照。</p>
+        <div className="empty">
+          <h3>暂无可展示的成绩</h3>
+          <p>结果已发布，但当前快照没有可用成绩。</p>
+        </div>
       ) : (
         <div className="table-scroll">
           <table>
