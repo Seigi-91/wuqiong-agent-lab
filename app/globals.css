@@ -275,6 +275,17 @@ th { letter-spacing: .3px; }
 td { border-bottom-color: var(--rule); }
 footer { border-top-color: var(--rule); }
 .info-box { border-left-width: 2px; border-radius: 0 10px 10px 0; }
+.hero { grid-template-columns: 1.02fr 1.16fr; gap: 30px; min-height: 336px; }
+.hero h1 { font-size: clamp(36px, 3.95vw, 56px); line-height: 1.28; }
+.hero-illustration { min-height: 316px; }
+.track-directory { counter-reset: track; }
+.track-entry { counter-increment: track; }
+.track-entry-title::before { content: counter(track, decimal-leading-zero); align-self: flex-start; padding-top: 4px; margin-right: 1px; font: 500 11px/1 var(--sans); letter-spacing: 1.5px; color: #9aa392; }
+.track-entry:hover .track-entry-title::before { color: var(--green); }
+.section-head .eyebrow { display: flex; align-items: center; gap: 10px; }
+.section-head .eyebrow::before { content: ''; width: 26px; height: 1px; background: #b9c2ad; flex-shrink: 0; }
+.card-title-row h3 { font-size: 21px; letter-spacing: -.4px; }
+.page-title { letter-spacing: -1px; }
 @supports (scrollbar-width: thin) {
   .table-scroll, .workflow-canvas { scrollbar-width: thin; scrollbar-color: #c3cbb9 transparent; }
 }
