@@ -1,6 +1,6 @@
 import { publicResults } from '@/lib/data';
 
-const trackName: Record<string, string> = { learn: '问学', research: '探研', life: '知行', collab: '共创' };
+const trackName: Record<string, string> = { learn: '问学', life: '知行' };
 
 export default async function Results() {
   const { published, results } = await publicResults();

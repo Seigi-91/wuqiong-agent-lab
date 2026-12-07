@@ -120,16 +120,16 @@ test('关闭评分窗口后服务端拒绝写入',async({request})=>{
 });
 
 
-test('AgentVerse 完整闭环：提交、退回、审核、广场、跳转恢复、待复核评分与保护',async({page,request,context})=>{
+test('Coze 完整闭环：提交、退回、审核、广场、跳转恢复、待复核评分与保护',async({page,request,context})=>{
   const pageErrors:string[]=[];page.on('pageerror',e=>pageErrors.push(e.message));
-  const title='AgentVerse 通知伙伴 '+Date.now();
-  const externalUrl='https://www.xiaoda.tsinghua.edu.cn/share/e2e-not-a-real-agent';
-  const fields={title,summary:'外部链接流程验收专用作品',scenario:'将虚构通知转为行动清单',example:'列出虚构通知的截止日期',limitations:'仅验证本站流程；测试链接并非真实智能体',sources:'合成测试资料，已获授权',runtime:'agentverse-link',external_url:externalUrl,login_requirement:'需清华账号登录',external_version:'v1.0 · 2026-10-23'};
+  const title='Coze 通知伙伴 '+Date.now();
+  const externalUrl='https://www.coze.cn/store/bot/e2e-not-a-real-agent';
+  const fields={title,summary:'外部链接流程验收专用作品',scenario:'将虚构通知转为行动清单',example:'列出虚构通知的截止日期',limitations:'仅验证本站流程；测试链接并非真实智能体',sources:'合成测试资料，已获授权',runtime:'coze-agent',external_url:externalUrl,login_requirement:'需扣子账号登录',external_version:'v1.0 · 2026-10-23'};
   await login(request,'student-a');
   expect((await request.post('/api/projects',{headers:origin,data:{...fields,external_url:'https://evil.org',teamId:'team-a',track:'life'}})).status()).toBe(400);
   await context.addCookies((await request.storageState()).cookies);
   await page.goto('/studio');await page.getByRole('button',{name:'新建作品',exact:true}).click();
-  for(const [label,value] of [['作品名称',title],['一句话介绍',fields.summary],['解决什么问题',fields.scenario],['示例输入',fields.example],['能力边界',fields.limitations],['资料来源与授权',fields.sources],['AgentVerse 体验链接',externalUrl],['访问与登录要求',fields.login_requirement],['外部版本标识与提交日期',fields.external_version]])await page.getByLabel(label,{exact:true}).fill(value);
+  for(const [label,value] of [['作品名称',title],['一句话介绍',fields.summary],['解决什么问题',fields.scenario],['示例输入',fields.example],['能力边界',fields.limitations],['资料来源与授权',fields.sources],['Coze 体验链接',externalUrl],['访问与登录要求',fields.login_requirement],['外部版本标识与提交日期',fields.external_version]])await page.getByLabel(label,{exact:true}).fill(value);
   await page.getByRole('button',{name:'保存草稿',exact:true}).click();
   await expect(page.getByRole('heading',{name:title})).toBeVisible();
   const dashboard=await (await request.get('/api/dashboard')).json();const v=dashboard.versions.find((x:{title:string})=>x.title===title);const pid=v.id,vid=v.version_id;
@@ -159,8 +159,8 @@ test('AgentVerse 完整闭环：提交、退回、审核、广场、跳转恢复
   await expect(page.getByRole('heading',{name:title})).toBeVisible();
   await page.getByRole('link',{name:'外部体验',exact:true}).click();
   await expect(page.getByRole('button',{name:'提交 / 更新外部评价'})).toBeDisabled();
-  await context.route('https://www.xiaoda.tsinghua.edu.cn/share/**',route=>route.fulfill({status:200,contentType:'text/html; charset=utf-8',body:'<h1>合成外部体验页</h1>'}));
-  const popupPromise=page.waitForEvent('popup');await page.getByRole('button',{name:'前往 AgentVerse 体验 ↗'}).click();
+  await context.route('https://www.coze.cn/store/**',route=>route.fulfill({status:200,contentType:'text/html; charset=utf-8',body:'<h1>合成外部体验页</h1>'}));
+  const popupPromise=page.waitForEvent('popup');await page.getByRole('button',{name:'前往 Coze 扣子 体验 ↗'}).click();
   const popup=await popupPromise;await expect(popup.getByRole('heading',{name:'合成外部体验页'})).toBeVisible();await popup.close();
   await expect(page).toHaveURL(/externalTrial=/);const tid=new URL(page.url()).searchParams.get('externalTrial');
   expect((await request.post('/api/runs',{headers:origin,data:{trialId:tid,query:'不可运行外部作品',idem:crypto.randomUUID()}})).status()).toBe(409);

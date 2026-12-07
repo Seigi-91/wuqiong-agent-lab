@@ -13,7 +13,7 @@ const steps = [
 
 export default async function Home() {
   const all = await projects();
-  const featured = ['learn', 'life', 'collab'].flatMap(track => {
+  const featured = ['learn', 'life'].flatMap(track => {
     const project = all.find(item => item.track === track);
     return project ? [project] : [];
   });

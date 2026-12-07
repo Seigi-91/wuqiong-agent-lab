@@ -19,3 +19,26 @@ export function csvCell(value: unknown) {
   if (/^[\s]*[=+@-]/.test(text)) text = "'" + text;
   return '"'+text.replaceAll('"','""')+'"';
 }
+
+export type Weights = { public: number; agent: number; judge: number; initial: number };
+
+export function defaultWeights(): Weights {
+  return { public: 0.6, agent: 0.4, judge: 0.6, initial: 0.4 };
+}
+
+// 初审合成：有效大众样本不足时只采用 Agent 分，并标记原因，不静默补零。
+export function combineInitial(publicScore: number | null, agentScore: number | null, weights: Weights, minPublicSamples = 3) {
+  if (agentScore === null && publicScore === null) return { score: null, flags: ['no_data'] as string[] };
+  if (agentScore === null) return { score: null, flags: ['agent_missing'] as string[] };
+  if (publicScore === null || minPublicSamples <= 0) return { score: Number(agentScore.toFixed(2)), flags: ['public_insufficient'] as string[] };
+  const sum = weights.public + weights.agent;
+  const score = sum > 0 ? (publicScore * weights.public + agentScore * weights.agent) / sum : agentScore;
+  return { score: Number(score.toFixed(2)), flags: [] as string[] };
+}
+
+export function combineFinal(initialScore: number | null, judgeAverage: number | null, weights: Weights) {
+  if (initialScore === null || judgeAverage === null) return null;
+  const sum = weights.judge + weights.initial;
+  return Number(((judgeAverage * weights.judge + initialScore * weights.initial) / sum).toFixed(2));
+}
+

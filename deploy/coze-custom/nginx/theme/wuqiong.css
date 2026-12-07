@@ -1,0 +1,254 @@
+/*
+ * 无穹 Agent Lab · Coze Studio 主题层
+ * 只覆盖设计令牌与少量结构样式，不修改 Coze 的任何功能逻辑。
+ * 由 docker/nginx/conf.d/default.conf 的 sub_filter 注入到 Coze 页面。
+ */
+
+/* ---------- 1. 设计令牌：把 Coze 的冷蓝紫体系换成无穹的纸张绿 ---------- */
+:root,
+html,
+body {
+  /* 背景层次 */
+  --coze-bg-0: 243, 241, 233 !important;
+  --coze-bg-1: 247, 245, 239 !important;
+  --coze-bg-2: 249, 247, 241 !important;
+  --coze-bg-3: 255, 254, 250 !important;
+  --coze-bg-4: 96, 108, 92 !important;
+  --coze-bg-5: 90, 104, 86 !important;
+  --coze-bg-6: 82, 96, 78 !important;
+  --coze-bg-7: 70, 84, 66 !important;
+  --coze-bg-8: 58, 72, 54 !important;
+
+  /* 文字 */
+  --coze-fg-1: 101, 112, 102 !important;
+  --coze-fg-2: 78, 90, 79 !important;
+  --coze-fg-3: 36, 51, 43 !important;
+  --coze-fg-4: 24, 40, 32 !important;
+
+  /* 品牌色：无穹绿 */
+  --coze-brand-0: 232, 238, 226 !important;
+  --coze-brand-1: 223, 231, 214 !important;
+  --coze-brand-2: 214, 224, 203 !important;
+  --coze-brand-3: 197, 210, 183 !important;
+  --coze-brand-5: 53, 87, 65 !important;
+  --coze-brand-6: 40, 70, 50 !important;
+  --coze-brand-7: 31, 56, 40 !important;
+  --coze-brand-10: 236, 238, 227 !important;
+  --coze-brand-30: 101, 122, 99 !important;
+  --coze-brand-50: 53, 87, 65 !important;
+
+  /* 描边 */
+  --coze-stroke-5: 222, 223, 213 !important;
+  --coze-stroke-6: 205, 208, 196 !important;
+  --coze-stroke-7: 184, 193, 181 !important;
+  --coze-stroke-opaque: #dedfd5 !important;
+
+  /* 语义变量（覆盖直接使用 var(--coz-*) 的场景） */
+  --coz-bg: #f7f5ef !important;
+  --coz-bg-primary: #f7f5ef !important;
+  --coz-bg-secondary: #fffefa !important;
+  --coz-bg-plus: #f7f5ef !important;
+  --coz-bg-max: #fffefa !important;
+  --coz-stroke-primary: #dedfd5 !important;
+  --coz-stroke-plus: #d3d6c9 !important;
+  --coz-fg-primary: #24332b !important;
+  --coz-fg-secondary: #4e5a4f !important;
+  --coz-fg-dim: #657066 !important;
+  --coz-shadow: 0 1px 2px rgba(36, 51, 43, .05), 0 18px 40px -28px rgba(36, 51, 43, .5) !important;
+  --coz-shadow-default: 0 1px 2px rgba(36, 51, 43, .05), 0 18px 40px -28px rgba(36, 51, 43, .5) !important;
+}
+
+/* ---------- 2. 页面底色与字体 ---------- */
+html,
+body,
+#root {
+  background-color: #f7f5ef !important;
+  color: #24332b !important;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei', sans-serif !important;
+  background-image:
+    radial-gradient(1100px 480px at 74% -14%, rgba(210, 223, 165, .26), transparent 62%),
+    radial-gradient(820px 420px at 6% 2%, rgba(214, 224, 203, .20), transparent 58%) !important;
+  background-repeat: no-repeat !important;
+  background-attachment: fixed !important;
+}
+
+::selection {
+  background: #dfe7c9;
+  color: #24332b;
+}
+
+/* ---------- 3. 主容器：纸张卡片质感 ---------- */
+.coz-layout > div > .coz-bg-max {
+  border-radius: 14px !important;
+  box-shadow: 0 1px 2px rgba(36, 51, 43, .04), 0 10px 26px -20px rgba(36, 51, 43, .38);
+}
+
+.coz-bg-max {
+  background-color: #fffefa !important;
+}
+
+.coz-stroke-primary {
+  border-color: #dedfd5 !important;
+}
+
+/* 把 Coze 的品牌 logo 从蓝紫改成墨绿 */
+svg rect[fill='#4D53E8'],
+svg path[fill='#4D53E8'] {
+  fill: #355741 !important;
+}
+
+/* ---------- 4. 按钮与交互态 ---------- */
+.coz-btn-brand,
+.coz-button.coz-btn-brand {
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .16) inset, 0 10px 22px -18px rgba(53, 87, 65, .9) !important;
+}
+
+.coz-btn-default,
+.coz-btn-brand {
+  border-radius: 8px !important;
+}
+
+/* 输入框沿用本站的米白面与灰绿描边 */
+.semi-input-wrapper,
+.semi-select,
+.coz-input,
+.coz-search {
+  background-color: #fffefa !important;
+  border-radius: 8px !important;
+}
+
+.semi-input-wrapper:hover,
+.semi-select:hover {
+  background-color: #fffefa !important;
+}
+
+.semi-input,
+.semi-input-textarea,
+.semi-select-selection-text {
+  color: #24332b !important;
+}
+
+/* 滚动条与本站一致 */
+* {
+  scrollbar-color: #c3cbb9 transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: #ccd2c2;
+  border: 3px solid transparent;
+  border-radius: 8px;
+  background-clip: content-box;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: #b6c0a9;
+  background-clip: content-box;
+}
+
+/* ---------- 5. 登录页（正常情况下由单点登录跳过） ---------- */
+div[class*='frame-'] {
+  background: linear-gradient(165deg, #f7f5ef 0%, #eceee3 100%) !important;
+}
+
+div[class*='frame-'] .semi-card,
+div[class*='frame-'] [class*='card'] {
+  box-shadow: 0 2px 4px rgba(36, 51, 43, .05), 0 22px 44px -26px rgba(36, 51, 43, .46) !important;
+}
+
+/* ---------- 6. Semi 组件令牌：按钮、链接、标签页、选中态统一为无穹绿 ---------- */
+:root {
+  --semi-color-primary: #355741 !important;
+  --semi-color-primary-hover: #2b4836 !important;
+  --semi-color-primary-active: #213a2b !important;
+  --semi-color-primary-disabled: #a8b6a5 !important;
+  --semi-color-primary-light-default: #e8eee2 !important;
+  --semi-color-primary-light-hover: #dfe7d6 !important;
+  --semi-color-primary-light-active: #d6e0cb !important;
+  --semi-color-link: #355741 !important;
+  --semi-color-link-hover: #2b4836 !important;
+  --semi-color-link-active: #213a2b !important;
+  --semi-color-link-visited: #4e5a4f !important;
+  --semi-color-focus-border: #355741 !important;
+
+  --semi-color-bg-0: #f7f5ef !important;
+  --semi-color-bg-1: #fffefa !important;
+  --semi-color-bg-2: #fffefa !important;
+  --semi-color-bg-3: #fffefa !important;
+  --semi-color-bg-4: #f2f0e8 !important;
+
+  --semi-color-text-0: #24332b !important;
+  --semi-color-text-1: #4e5a4f !important;
+  --semi-color-text-2: #657066 !important;
+  --semi-color-text-3: #8a948a !important;
+
+  --semi-color-border: #dedfd5 !important;
+  --semi-color-fill-0: #f0efe8 !important;
+  --semi-color-fill-1: #e9e8e0 !important;
+  --semi-color-fill-2: #e2e1d8 !important;
+  --semi-color-white: #fffefa !important;
+}
+
+/* 选中态、悬浮态与本站一致的米绿底色 */
+.semi-tabs-tab-active,
+.semi-navigation-item-selected,
+.semi-table-row:hover > .semi-table-row-cell {
+  background-color: #eef1e7 !important;
+}
+
+.semi-tag,
+.semi-badge-count {
+  border-radius: 6px !important;
+}
+
+/* 工作台左上角品牌占位（由 bridge.js 注入） */
+.wq-brand-mark {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 36px !important;
+  height: 36px !important;
+  border-radius: 9px !important;
+  background: #355741 !important;
+  color: #f7f5ef !important;
+  font-size: 24px !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  letter-spacing: 0 !important;
+  font-family: Georgia, 'Times New Roman', serif !important;
+  user-select: none !important;
+}
+
+/* 登录页品牌字标（由 bridge.js 替换 160x64 的扣子 SVG） */
+.wq-brand-mark2 {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 30px !important;
+  height: 30px !important;
+  border-radius: 8px !important;
+  background: #355741 !important;
+  color: #f7f5ef !important;
+  font-size: 20px !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  font-family: Georgia, 'Times New Roman', serif !important;
+  margin-right: 8px !important;
+  vertical-align: middle !important;
+  user-select: none !important;
+}
+.wq-brand-name {
+  font-size: 20px !important;
+  font-weight: 700 !important;
+  color: #24332b !important;
+  letter-spacing: .02em !important;
+  vertical-align: middle !important;
+}
+

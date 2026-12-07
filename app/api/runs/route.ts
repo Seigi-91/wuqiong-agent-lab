@@ -16,7 +16,8 @@ export async function POST(req:NextRequest) {
     const b=z.object({trialId:z.string().max(80),query:z.string().trim().min(3).max(6000),idem:z.string().uuid()}).parse(JSON.parse(raw));
     const t=(await query<{version_id:string;project_id:string;runtime:string;conversation:string;track:string;paused:boolean}>(`SELECT s.version_id,v.runtime,p.id AS project_id,s.conversation,p.track,p.paused FROM trials s JOIN versions v ON v.id=s.version_id JOIN projects p ON p.id=v.project_id WHERE s.id=$1 AND s.user_id=$2`,[b.trialId,u.id]))[0];
     if(!t) throw new AppError(403,'无权使用该会话');
-    if(t.runtime==='agentverse-link') throw new AppError(409,'外部作品请前往 AgentVerse 体验，不使用站内运行器');
+    if(t.runtime==='coze-agent'||t.runtime==='agentverse-link') throw new AppError(409,'外部作品请前往对应页面体验，不使用站内运行器');
+    if(t.runtime==='builtin-agent') throw new AppError(409,'站内智能体请使用作品页的对话体验');
     if(t.paused) throw new AppError(409,'作品已暂停');
     const run=await (await db()).transaction(async tx=>{
       const existing=(await tx.query<{id:string;state:string}>('SELECT id,state FROM runs WHERE user_id=$1 AND idem=$2',[u.id,b.idem])).rows[0];

@@ -13,3 +13,11 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - Use the package scripts in this directory. Run `npm run typecheck`, `npm run lint`, `npm test`, and `npm run build` for code verification.
 - Use `npm run dev` for local startup and `npm run test:e2e` for browser checks. Prepare local environment variables using the README and keep secrets out of logs and version control.
 - Report demo coverage separately from real integrations. For configured Dify integration checks, use `npm run dify:check` and `npm run test:dify:e2e`.
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

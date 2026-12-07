@@ -1,0 +1,24 @@
+{
+  "version": "1.0.0",
+  "updated": "2026-12-07",
+  "skills": [
+    { "id": "rubric-review", "path": "agent-skills/rubric-review/SKILL.md", "tracks": ["learn", "life"] },
+    { "id": "course-alignment", "path": "agent-skills/course-alignment/SKILL.md", "tracks": ["learn"] },
+    { "id": "evidence-audit", "path": "agent-skills/evidence-audit/SKILL.md", "tracks": ["learn", "life"] }
+  ],
+  "wiki": [
+    "agent-wiki/00-评审总则.md",
+    "agent-wiki/10-问学赛道细则.md",
+    "agent-wiki/20-知行赛道细则.md",
+    "agent-wiki/30-证据与反作弊.md",
+    "agent-wiki/40-校准与复核.md"
+  ],
+  "upstreams": [],
+  "upstreamPolicy": {
+    "allowedHosts": ["raw.githubusercontent.com"],
+    "maxBytes": 65536,
+    "targetDir": "agent-skills/vendor",
+    "execute": false,
+    "overwriteLocal": false
+  }
+}
